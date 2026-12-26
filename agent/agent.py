@@ -1,0 +1,99 @@
+﻿import re
+import config
+from langchain_core.tools import tool
+from langchain_core.messages import SystemMessage, HumanMessage
+from langchain_ollama import ChatOllama
+from retrieval.search import retrieve, search_figures as _search_images
+
+MIN_SCORE = 0.50
+REFUSAL = "Cette information ne figure pas dans le document."
+
+
+def _cut(s, n=600):
+    s = s.strip()
+    if len(s) <= n:
+        return s
+    s = s[:n]
+    return s[:s.rfind(".") + 1] if "." in s else s
+
+ROUTER_PROMPT = (
+    "Tu choisis l'outil de recherche adapte a la question. "
+    "search_text : explications, definitions, formules, resultats chiffres. "
+    "search_images : quand on demande de montrer un schema, une figure ou un diagramme "
+    "(requete en anglais de preference). Appelle toujours au moins un outil. "
+    "Si la question est un suivi, reformule la requete avec le contexte de l'historique."
+)
+
+GEN_PROMPT = (
+    "Tu es MaintiDoc, un assistant documentaire. Reponds UNIQUEMENT avec le contexte "
+    "fourni, sans connaissances generales. Si le contexte ne contient pas la reponse, "
+    f"reponds exactement : '{REFUSAL}'. Reponds en quelques phrases, dans la langue "
+    "de la question. Ne recopie pas les chemins de fichiers."
+)
+
+
+@tool
+def search_text(query: str) -> str:
+    """Cherche des passages de texte (explications, formules, resultats) dans le document."""
+    res = retrieve(query, k=3)
+    if not res:
+        return "Aucun passage."
+    return "\n\n".join(f"[p.{r['page']}] {r['text'][:700]}" for r in res)
+
+
+@tool
+def search_images(query: str) -> str:
+    """Cherche un schema ou une figure du document (requete de preference en anglais)."""
+    res = _search_images(query, k=2)
+    if not res:
+        return "Aucune image."
+    return "\n\n".join(f"[p.{r['page']}] image: {r['path']}\nDescription: {_cut(r['caption'])}"
+                       for r in res)
+
+
+TOOLS = {t.name: t for t in (search_text, search_images)}
+_llm = ChatOllama(model=config.LLM_MODEL, temperature=0, num_ctx=4096, num_predict=300)
+_router = _llm.bind_tools(list(TOOLS.values()))
+_memory = {}     # thread_id -> [(question, reponse)]
+
+
+def _choose_tools(question, history):
+    prompt = f"Historique:\n{history}\n\nQuestion: {question}" if history else question
+    ai = _router.invoke([SystemMessage(ROUTER_PROMPT), HumanMessage(prompt)])
+    calls = [(c["name"], c["args"].get("query") or question)
+             for c in (getattr(ai, "tool_calls", None) or []) if c["name"] in TOOLS]
+    return calls[:2] or [("search_text", question)]      # repli si aucun outil choisi
+
+
+def ask(question, thread_id="default"):
+    hist = _memory.setdefault(thread_id, [])
+    history = "\n".join(f"Q: {q}\nR: {a[:300]}" for q, a in hist[-2:])
+
+    # garde-fou : question trop eloignee du document
+    top = retrieve(question, k=1)
+    if not top or top[0]["score"] < MIN_SCORE:
+        hist.append((question, REFUSAL))
+        return REFUSAL, [], [], []
+
+    calls = _choose_tools(question, history)
+    results = [TOOLS[name].invoke({"query": q}) for name, q in calls]
+    tool_text = "\n\n".join(results)
+
+    pages = sorted({int(p) for p in re.findall(r"\[p\.(\d+)\]", tool_text)})
+    images = list(dict.fromkeys(re.findall(r"image: (\S+)", tool_text)))
+
+    prompt = (f"Historique:\n{history}\n\n" if history else "") + \
+             f"Contexte:\n{tool_text[:3500]}\n\nQuestion: {question}"
+    text = _llm.invoke([SystemMessage(GEN_PROMPT), HumanMessage(prompt)]).content.strip()
+
+    if text.startswith(REFUSAL[:25]) and images:
+        figs = re.findall(r"\[p\.(\d+)\] image: \S+\s+Description: (.+)", tool_text)
+        text = "Figures trouvees :\n" + "\n".join(
+            f"- page {pg} : {d.strip()}" for pg, d in figs)
+        text += "\n\nSources : " + ", ".join(f"p.{p}" for p in pages)
+    elif text.startswith(REFUSAL[:25]):
+        pages, images = [], []
+    elif pages:
+        text += "\n\nSources : " + ", ".join(f"p.{p}" for p in pages)
+    hist.append((question, text))
+    return text, pages, images, [name for name, _ in calls]
