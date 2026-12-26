@@ -13,3 +13,6 @@ langchain
 langchain-ollama
 langgraph
 streamlit
+llama-index-readers-file
+fastapi
+uvicorn
