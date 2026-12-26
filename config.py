@@ -7,3 +7,5 @@ CLIP_MODEL = "clip-ViT-B-32"  # images, dim 512
 CLIP_DIM = 512
 LLM_MODEL = "qwen2.5:3b"
 VLM_MODEL = "qwen2.5vl:3b"
+
+QDRANT_URL = "http://127.0.0.1:6333"

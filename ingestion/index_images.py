@@ -1,10 +1,10 @@
-﻿import ollama
+import ollama
 from PIL import Image
 from sentence_transformers import SentenceTransformer
 from llama_index.core import Document, VectorStoreIndex, StorageContext, Settings
 from llama_index.core.schema import TextNode
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
-from llama_index.vector_stores.postgres import PGVectorStore
+from store import get_store
 import config
 from ingestion.extract import extract_pdf
 
@@ -39,11 +39,9 @@ def index_images(pdf_path):
                                  metadata={**meta, "type": "image_caption"}))
 
     # 1) vecteurs CLIP -> table images
-    PGVectorStore.from_params(table_name="images", embed_dim=config.CLIP_DIM,
-                              **config.DB).add(img_nodes)
+    get_store("images").add(img_nodes)
     # 2) descriptions -> table chunks (meme espace que le texte)
-    store = PGVectorStore.from_params(table_name="chunks",
-                                      embed_dim=config.EMBED_DIM, **config.DB)
+    store = get_store("chunks")
     VectorStoreIndex.from_documents(
         cap_docs, storage_context=StorageContext.from_defaults(vector_store=store))
     return len(images)
@@ -51,3 +49,4 @@ def index_images(pdf_path):
 
 if __name__ == "__main__":
     print(index_images("data/attention.pdf"), "images indexees")
+

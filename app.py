@@ -1,4 +1,4 @@
-﻿import os
+import os
 import re
 import time
 import uuid
@@ -7,6 +7,7 @@ import pandas as pd
 import streamlit as st
 
 import config
+from store import client, payloads
 
 st.set_page_config(page_title="MaintiDoc", page_icon="🔧", layout="wide")
 
@@ -44,27 +45,17 @@ for key, default in [("pdf_path", "data/attention.pdf"), ("history", []),
 
 
 # ---------------- Utilitaires ----------------
-def _connect():
-    import psycopg2
-    d = config.DB
-    return psycopg2.connect(dbname=d["database"], host=d["host"], port=d["port"],
-                            user=d["user"], password=d["password"], connect_timeout=3)
 
 
 @st.cache_data(ttl=20, show_spinner=False)
 def health():
     s = {"db": False, "ollama": False, "llm": False, "chunks": 0, "images": 0}
     try:
-        conn = _connect()
+        client.get_collections()
         s["db"] = True
-        with conn.cursor() as cur:
-            for key, table in (("chunks", "data_chunks"), ("images", "data_images")):
-                try:
-                    cur.execute(f"SELECT count(*) FROM {table}")
-                    s[key] = cur.fetchone()[0]
-                except Exception:
-                    conn.rollback()
-        conn.close()
+        for name in ("chunks", "images"):
+            if client.collection_exists(name):
+                s[name] = client.count(name, exact=True).count
     except Exception:
         pass
     try:
@@ -77,17 +68,6 @@ def health():
     return s
 
 
-@st.cache_data(ttl=30, show_spinner=False)
-def db_df(sql):
-    conn = _connect()
-    try:
-        with conn.cursor() as cur:
-            cur.execute(sql)
-            rows = cur.fetchall()
-            cols = [c[0] for c in cur.description]
-        return pd.DataFrame(rows, columns=cols)
-    finally:
-        conn.close()
 
 
 @st.cache_data(show_spinner=False)
@@ -160,7 +140,7 @@ def pill(ok, label):
 st.sidebar.title("🔧 MaintiDoc")
 st.sidebar.caption("Assistant documentaire : texte, figures, sources citées")
 st.sidebar.markdown(
-    pill(h["db"], "Base PGVector")
+    pill(h["db"], "Base Qdrant")
     + pill(h["ollama"], "Ollama")
     + pill(h["llm"], f"Modèle {config.LLM_MODEL}"),
     unsafe_allow_html=True)
@@ -208,7 +188,7 @@ st.markdown("""
 <div class="hero">
   <h1>🔧 MaintiDoc</h1>
   <p>Posez vos questions techniques : chaque réponse cite ses pages sources.</p>
-  <p style="font-size:.85rem;opacity:.8">RAG multimodal · PGVector · CLIP · Qwen via Ollama · agent LangChain</p>
+  <p style="font-size:.85rem;opacity:.8">RAG multimodal · Qdrant · CLIP · Qwen via Ollama · agent LangChain</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -222,17 +202,17 @@ with tab_kb:
     c3.metric("Document actif", os.path.basename(st.session_state.pdf_path))
 
     if not h["db"]:
-        st.error("Base PGVector injoignable : lance Docker puis `docker compose up -d`.")
+        st.error("Base Qdrant injoignable : lance Docker puis `docker compose up -d`.")
     else:
         try:
             st.subheader("Contenu de la base")
-            st.dataframe(db_df(
-                "SELECT metadata_->>'source' AS document, metadata_->>'type' AS type, "
-                "count(*) AS nombre FROM data_chunks GROUP BY 1, 2 ORDER BY 1, 2"),
-                hide_index=True, width="stretch")
+            import pandas as pd
+            rows = pd.DataFrame(payloads("chunks"), columns=["source", "type"]).fillna("texte")
+            st.dataframe(rows.value_counts().reset_index(name="nombre"),
+                         hide_index=True, width="stretch")
 
-            figs = db_df("SELECT metadata_->>'page' AS page, metadata_->>'image_path' AS path, "
-                         "text FROM data_images ORDER BY 1")
+            figs = pd.DataFrame(payloads("images"), columns=["page", "image_path", "text"])
+            figs = figs.rename(columns={"image_path": "path"}).sort_values("page")
             if len(figs):
                 st.subheader("Figures indexées")
                 cols = st.columns(min(len(figs), 3))
@@ -258,16 +238,16 @@ with tab_arch:
     digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#eef3ff",
       fontname="Helvetica", fontcolor="#1b1b1b"];
       PDF -> "LlamaIndex\n(texte)"; PDF -> "PyMuPDF\n(tableaux, figures)";
-      "LlamaIndex\n(texte)" -> "BGE-M3\nembeddings" -> PGVector;
-      "PyMuPDF\n(tableaux, figures)" -> "CLIP\n+ description VLM" -> PGVector; }
+      "LlamaIndex\n(texte)" -> "BGE-M3\nembeddings" -> Qdrant;
+      "PyMuPDF\n(tableaux, figures)" -> "CLIP\n+ description VLM" -> Qdrant; }
     ''')
     st.subheader("Flux de requête")
     st.graphviz_chart(r'''
     digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#f1ecff",
       fontname="Helvetica", fontcolor="#1b1b1b"];
       Streamlit -> "Agent LangChain"; "Agent LangChain" -> "search_text";
-      "Agent LangChain" -> "search_images"; "search_text" -> PGVector;
-      "search_images" -> PGVector; PGVector -> "Qwen (Ollama)" -> "Réponse + sources"; }
+      "Agent LangChain" -> "search_images"; "search_text" -> Qdrant;
+      "search_images" -> Qdrant; Qdrant -> "Qwen (Ollama)" -> "Réponse + sources"; }
     ''')
 
 # ---------------- Onglet assistant ----------------
@@ -317,7 +297,7 @@ with tab_chat:
                 msg = {"role": "assistant", "content": text, "pages": pages,
                        "images": images, "tools": tools, "secs": secs, "passages": passages}
             except Exception as e:
-                st.error("Impossible de répondre. Vérifie que Docker (base PGVector) et "
+                st.error("Impossible de répondre. Vérifie que Docker (base Qdrant) et "
                          f"Ollama sont lancés. Détail : {e}")
             if msg:
                 show_answer(msg["content"], animate=True)

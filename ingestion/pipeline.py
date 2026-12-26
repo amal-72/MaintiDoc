@@ -1,22 +1,18 @@
-﻿import os
-import psycopg2
-import config
+import os
+from qdrant_client import models
+from store import client
 from ingestion.index_text import index_text
 from ingestion.index_images import index_images
 
 
 def _purge(source):
-    conn = psycopg2.connect(dbname=config.DB["database"], host=config.DB["host"],
-                            port=config.DB["port"], user=config.DB["user"],
-                            password=config.DB["password"])
-    for table in ("data_chunks", "data_images"):
-        try:
-            with conn, conn.cursor() as cur:
-                cur.execute(f"DELETE FROM {table} WHERE metadata_->>'source' = %s",
-                            (source,))
-        except psycopg2.errors.UndefinedTable:
-            pass
-    conn.close()
+    match = models.FieldCondition(key="source",
+                                  match=models.MatchValue(value=source))
+    for name in ("chunks", "images"):
+        if client.collection_exists(name):
+            client.delete(collection_name=name,
+                          points_selector=models.FilterSelector(
+                              filter=models.Filter(must=[match])))
 
 
 def ingest(pdf_path):

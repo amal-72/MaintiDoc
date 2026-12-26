@@ -1,13 +1,12 @@
 ﻿from llama_index.core import VectorStoreIndex, Settings
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
-from llama_index.vector_stores.postgres import PGVectorStore
+from store import get_store
 import config
 
 Settings.embed_model = HuggingFaceEmbedding(model_name=config.EMBED_MODEL)
 Settings.llm = None
 
-_store = PGVectorStore.from_params(
-    table_name="chunks", embed_dim=config.EMBED_DIM, **config.DB)
+_store = get_store("chunks")
 _index = VectorStoreIndex.from_vector_store(_store)
 
 
@@ -22,8 +21,7 @@ def retrieve(query, k=4):
 from sentence_transformers import SentenceTransformer
 from llama_index.core.vector_stores import VectorStoreQuery
 
-_img_store = PGVectorStore.from_params(
-    table_name="images", embed_dim=config.CLIP_DIM, **config.DB)
+_img_store = get_store("images")
 _clip = None
 
 
@@ -57,3 +55,4 @@ def search_figures(query, k=2):
         score[r["path"]] = score.get(r["path"], 0) + 1 / (60 + rank)
     best = sorted(score, key=score.get, reverse=True)[:k]
     return [{**info[p], "score": round(score[p], 4)} for p in best]
+
