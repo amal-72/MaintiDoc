@@ -1,4 +1,4 @@
-﻿import re
+import re
 import config
 from access import get_role
 from langchain_core.tools import tool
@@ -39,7 +39,7 @@ def search_text(query: str) -> str:
     res = retrieve(query, k=3)
     if not res:
         return "Aucun passage."
-    return "\n\n".join(f"[p.{r['page']}] {r['text'][:700]}" for r in res)
+    return "\n\n".join(f"[doc:{r['source']}][p.{r['page']}] {r['text'][:700]}" for r in res)
 
 
 @tool
@@ -48,7 +48,7 @@ def search_images(query: str) -> str:
     res = _search_images(query, k=2)
     if not res:
         return "Aucune image."
-    return "\n\n".join(f"[p.{r['page']}] image: {r['path']}\nDescription: {_cut(r['caption'])}"
+    return "\n\n".join(f"[doc:{r['source']}][p.{r['page']}] image: {r['path']}\nDescription: {_cut(r['caption'])}"
                        for r in res)
 
 
@@ -81,6 +81,8 @@ def ask(question, thread_id="default"):
     tool_text = "\n\n".join(results)
 
     pages = sorted({int(p) for p in re.findall(r"\[p\.(\d+)\]", tool_text)})
+    found = set(re.findall(r"\[doc:(.+?)\]\[p\.(\d+)\]", tool_text))
+    refs = ", ".join(f"{d} p.{n}" for d, n in sorted(found, key=lambda x: (x[0], int(x[1]))))
     images = list(dict.fromkeys(re.findall(r"image: (\S+)", tool_text)))
 
     prompt = (f"Historique:\n{history}\n\n" if history else "") + \
@@ -91,11 +93,11 @@ def ask(question, thread_id="default"):
         figs = re.findall(r"\[p\.(\d+)\] image: \S+\s+Description: (.+)", tool_text)
         text = "Figures trouvees :\n" + "\n".join(
             f"- page {pg} : {d.strip()}" for pg, d in figs)
-        text += "\n\nSources : " + ", ".join(f"p.{p}" for p in pages)
+        text += "\n\nSources : " + refs
     elif text.startswith(REFUSAL[:25]):
         pages, images = [], []
     elif pages:
-        text += "\n\nSources : " + ", ".join(f"p.{p}" for p in pages)
+        text += "\n\nSources : " + refs
     hist.append((question, text))
     return text, pages, images, [name for name, _ in calls]
 
