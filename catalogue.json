@@ -5,6 +5,118 @@
     "famille": "test",
     "version": "1.0",
     "actif": true,
-    "roles_autorises": ["technicien", "chef_maintenance"]
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "abb-bt-2004.pdf": {
+    "doc_id": "abb-bt-2004",
+    "titre": "abb-bt-2004",
+    "famille": "moteur",
+    "version": "a relever",
+    "actif": true,
+    "roles_autorises": [
+      "chef_maintenance",
+      "technicien"
+    ]
+  },
+  "abb-bt-2009.pdf": {
+    "doc_id": "abb-bt-2009",
+    "titre": "abb-bt-2009",
+    "famille": "moteur",
+    "version": "a relever",
+    "actif": true,
+    "roles_autorises": [
+      "chef_maintenance",
+      "technicien"
+    ]
+  },
+  "weg-bague.pdf": {
+    "doc_id": "weg-bague",
+    "titre": "weg-bague",
+    "famille": "moteur",
+    "version": "a relever",
+    "actif": true,
+    "roles_autorises": [
+      "chef_maintenance"
+    ]
+  },
+  "weg-w60.pdf": {
+    "doc_id": "weg-w60",
+    "titre": "weg-w60",
+    "famille": "moteur",
+    "version": "a relever",
+    "actif": true,
+    "roles_autorises": [
+      "chef_maintenance",
+      "technicien"
+    ]
+  },
+  "weg-wmo.pdf": {
+    "doc_id": "weg-wmo",
+    "titre": "weg-wmo",
+    "famille": "moteur",
+    "version": "a relever",
+    "actif": true,
+    "roles_autorises": [
+      "chef_maintenance",
+      "technicien"
+    ]
+  },
+  "grundfos-ls.pdf": {
+    "doc_id": "grundfos-ls",
+    "titre": "grundfos-ls",
+    "famille": "pompe",
+    "version": "a relever",
+    "actif": true,
+    "roles_autorises": [
+      "chef_maintenance",
+      "technicien"
+    ]
+  },
+  "grundfos-lsv.pdf": {
+    "doc_id": "grundfos-lsv",
+    "titre": "grundfos-lsv",
+    "famille": "pompe",
+    "version": "a relever",
+    "actif": true,
+    "roles_autorises": [
+      "chef_maintenance",
+      "technicien"
+    ]
+  },
+  "grundfos-mtd.pdf": {
+    "doc_id": "grundfos-mtd",
+    "titre": "grundfos-mtd",
+    "famille": "pompe",
+    "version": "a relever",
+    "actif": true,
+    "roles_autorises": [
+      "chef_maintenance",
+      "technicien"
+    ]
+  },
+  "grundfos-nb-nbg.pdf": {
+    "doc_id": "grundfos-nb-nbg",
+    "titre": "grundfos-nb-nbg",
+    "famille": "pompe",
+    "version": "a relever",
+    "actif": true,
+    "roles_autorises": [
+      "chef_maintenance",
+      "technicien"
+    ]
+  },
+  "grundfos-nk.pdf": {
+    "doc_id": "grundfos-nk",
+    "titre": "grundfos-nk",
+    "famille": "pompe",
+    "version": "a relever",
+    "actif": true,
+    "roles_autorises": [
+      "chef_maintenance",
+      "technicien"
+    ]
   }
 }

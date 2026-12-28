@@ -84,10 +84,13 @@ def extract_pdf(path, img_dir="data/images", figure_pages=None):
             pix = fitz.Pixmap(doc, img[0])
             if pix.width < 100 or pix.height < 100:
                 continue
-            if pix.n - pix.alpha > 3:
+            if pix.colorspace is None:
+                continue
+            if pix.colorspace.name not in ("DeviceGray", "DeviceRGB"):
                 pix = fitz.Pixmap(fitz.csRGB, pix)
             f = f"{img_dir}/p{n}_img{j}.png"
             pix.save(f)
             add(f)
 
     return texts, tables, images
+

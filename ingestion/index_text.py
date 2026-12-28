@@ -11,8 +11,9 @@ Settings.llm = None
 
 
 def index_text(pdf_path):
-    texts, tables, images = extract_pdf(pdf_path)
+    texts, tables, images = extract_pdf(pdf_path, figure_pages=set())
     ctx = StorageContext.from_defaults(vector_store=get_store("chunks"))
     VectorStoreIndex.from_documents(texts + tables, storage_context=ctx,
                                     show_progress=True)
     return len(texts), len(tables)
+
