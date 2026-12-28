@@ -1,3 +1,4 @@
+﻿import glob
 import os
 import re
 import time
@@ -111,15 +112,18 @@ def show_extras(m, show_sources):
     if m.get("passages"):
         with st.expander("📄 Passages les plus proches de la question"):
             for p in m["passages"]:
-                st.markdown(f"**Page {p['page']}** · score {p['score']}")
+                st.markdown(f"**{p['source']}, page {p['page']}** · score {p['score']}")
                 st.caption(p["text"][:450] + ("…" if len(p["text"]) > 450 else ""))
 
-    pdf = st.session_state.pdf_path
-    if show_sources and m["pages"] and os.path.exists(pdf) and can_read(pdf):
-        with st.expander("🖼 Pages sources"):
-            cols = st.columns(min(len(m["pages"]), 3))
-            for col, p in zip(cols, m["pages"][:3]):
-                col.image(render_page(pdf, p), caption=f"page {p}", width="stretch")
+    refs = re.findall(r"([\w.-]+\.pdf) p\.(\d+)", m.get("content", ""))
+    if show_sources and refs:
+        with st.expander("Pages sources"):
+            cols = st.columns(min(len(refs), 3))
+            for col, (name, page) in zip(cols, refs[:3]):
+                files = glob.glob(f"data/**/{name}", recursive=True)
+                if files and can_read(files[0]):
+                    col.image(render_page(files[0], int(page)),
+                              caption=f"{name}, page {page}", width="stretch")
 
 
 def export_md():

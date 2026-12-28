@@ -1,4 +1,4 @@
-import re
+﻿import re
 import config
 from access import get_role
 from langchain_core.tools import tool
@@ -53,7 +53,7 @@ def search_images(query: str) -> str:
 
 
 TOOLS = {t.name: t for t in (search_text, search_images)}
-_llm = ChatOllama(model=config.LLM_MODEL, temperature=0, num_ctx=4096, num_predict=300)
+_llm = ChatOllama(model=config.LLM_MODEL, temperature=0, num_ctx=4096, num_predict=600)
 _router = _llm.bind_tools(list(TOOLS.values()))
 _memory = {}     # thread_id -> [(question, reponse)]
 
@@ -86,7 +86,7 @@ def ask(question, thread_id="default"):
     images = list(dict.fromkeys(re.findall(r"image: (\S+)", tool_text)))
 
     prompt = (f"Historique:\n{history}\n\n" if history else "") + \
-             f"Contexte:\n{tool_text[:3500]}\n\nQuestion: {question}"
+             f"Contexte:\n{tool_text[:3500]}\n\nQuestion: {question}\n\nWrite the answer in the same language as the question."
     text = _llm.invoke([SystemMessage(GEN_PROMPT), HumanMessage(prompt)]).content.strip()
 
     if text.startswith(REFUSAL[:25]) and images:
@@ -100,4 +100,5 @@ def ask(question, thread_id="default"):
         text += "\n\nSources : " + refs
     hist.append((question, text))
     return text, pages, images, [name for name, _ in calls]
+
 
