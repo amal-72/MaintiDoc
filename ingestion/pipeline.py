@@ -1,3 +1,4 @@
+from ingestion.catalogue import doc_meta
 import os
 from qdrant_client import models
 from store import client
@@ -16,7 +17,9 @@ def _purge(source):
 
 
 def ingest(pdf_path):
+    doc_meta(os.path.basename(pdf_path))
     _purge(os.path.basename(pdf_path))
     n_text, n_tab = index_text(pdf_path)
     n_img = index_images(pdf_path)
     return n_text, n_tab, n_img
+

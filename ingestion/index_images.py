@@ -31,7 +31,7 @@ def index_images(pdf_path):
         cap = caption(im["path"])
         print("  ->", cap[:120])
         meta = {"page": im["page"], "image_path": im["path"],
-                "source": im["source"]}
+                "source": im["source"], **im["meta"]}
         vec = clip.encode(Image.open(im["path"]).convert("RGB")).tolist()
         img_nodes.append(TextNode(text=cap, embedding=vec,
                                   metadata={**meta, "type": "image"}))
@@ -49,4 +49,5 @@ def index_images(pdf_path):
 
 if __name__ == "__main__":
     print(index_images("data/attention.pdf"), "images indexees")
+
 

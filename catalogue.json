@@ -1,0 +1,10 @@
+{
+  "attention.pdf": {
+    "doc_id": "test-attention",
+    "titre": "Attention Is All You Need",
+    "famille": "test",
+    "version": "1.0",
+    "actif": true,
+    "roles_autorises": ["technicien", "chef_maintenance"]
+  }
+}
