@@ -192,6 +192,13 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
+from access import authenticate, set_role
+user = authenticate(st.sidebar.text_input("Cle d'acces", type="password"))
+if not user:
+    st.info("Saisis ta cle d'acces.")
+    st.stop()
+set_role(user["role"])
+
 tab_chat, tab_kb, tab_arch = st.tabs(["💬 Assistant", "🗂 Base de connaissances", "🧭 Architecture"])
 
 # ---------------- Onglet base de connaissances ----------------

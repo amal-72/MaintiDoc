@@ -1,5 +1,6 @@
 ﻿import re
 import config
+from access import get_role
 from langchain_core.tools import tool
 from langchain_core.messages import SystemMessage, HumanMessage
 from langchain_ollama import ChatOllama
@@ -66,7 +67,7 @@ def _choose_tools(question, history):
 
 
 def ask(question, thread_id="default"):
-    hist = _memory.setdefault(thread_id, [])
+    hist = _memory.setdefault((get_role(), thread_id), [])
     history = "\n".join(f"Q: {q}\nR: {a[:300]}" for q, a in hist[-2:])
 
     # garde-fou : question trop eloignee du document
@@ -97,3 +98,4 @@ def ask(question, thread_id="default"):
         text += "\n\nSources : " + ", ".join(f"p.{p}" for p in pages)
     hist.append((question, text))
     return text, pages, images, [name for name, _ in calls]
+

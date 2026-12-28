@@ -1,7 +1,8 @@
-﻿from fastapi import FastAPI
+﻿from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from access import authenticate, set_role
 from agent.agent import ask
 
 
@@ -31,6 +32,11 @@ def health():
 
 
 @app.post("/ask", response_model=AskOut)
-def ask_endpoint(body: AskIn):
-    text, pages, images, tools = ask(body.question, thread_id=body.thread_id)
+def ask_endpoint(body: AskIn, x_api_key: str = Header(default="")):
+    user = authenticate(x_api_key)
+    if not user:
+        raise HTTPException(status_code=401, detail="Cle invalide")
+    set_role(user["role"])
+    text, pages, images, tools = ask(body.question, thread_id=f"{user['user']}:{body.thread_id}")
     return AskOut(answer=text, pages=pages, images=images, tools=tools)
+
