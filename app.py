@@ -8,6 +8,7 @@ import streamlit as st
 
 import config
 from store import client, payloads
+from ingestion.catalogue import doc_meta
 
 st.set_page_config(page_title="MaintiDoc", page_icon="🔧", layout="wide")
 
@@ -114,7 +115,7 @@ def show_extras(m, show_sources):
                 st.caption(p["text"][:450] + ("…" if len(p["text"]) > 450 else ""))
 
     pdf = st.session_state.pdf_path
-    if show_sources and m["pages"] and os.path.exists(pdf):
+    if show_sources and m["pages"] and os.path.exists(pdf) and can_read(pdf):
         with st.expander("🖼 Pages sources"):
             cols = st.columns(min(len(m["pages"]), 3))
             for col, p in zip(cols, m["pages"][:3]):
@@ -130,6 +131,31 @@ def export_md():
 
 
 # ---------------- Barre latérale ----------------
+from access import set_role
+role = os.getenv("MAINTIDOC_ROLE", "technicien")
+user = {"user": role, "role": role}
+set_role(role)
+
+if st.session_state.get("user") != user["user"]:
+    st.session_state.user = user["user"]
+    st.session_state.history = []
+    st.session_state.thread = str(uuid.uuid4())
+    st.session_state.pop("pending", None)
+
+
+def visible(name):
+    return [x for x in payloads(name)
+            if x.get("actif") and user["role"] in x.get("roles_autorises", [])]
+
+
+def can_read(path):
+    try:
+        m = doc_meta(os.path.basename(path))
+    except ValueError:
+        return False
+    return m["actif"] and user["role"] in m["roles_autorises"]
+
+
 h = health()
 
 
@@ -149,6 +175,11 @@ st.sidebar.divider()
 st.sidebar.subheader("📘 Document")
 upload = st.sidebar.file_uploader("Charger un PDF", type="pdf")
 if upload and st.sidebar.button("Indexer le PDF", type="primary", width="stretch"):
+    try:
+        doc_meta(upload.name)
+    except ValueError as e:
+        st.sidebar.error(str(e))
+        st.stop()
     os.makedirs("data", exist_ok=True)
     path = os.path.join("data", upload.name)
     with open(path, "wb") as f:
@@ -192,20 +223,13 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-from access import authenticate, set_role
-user = authenticate(st.sidebar.text_input("Cle d'acces", type="password"))
-if not user:
-    st.info("Saisis ta cle d'acces.")
-    st.stop()
-set_role(user["role"])
-
 tab_chat, tab_kb, tab_arch = st.tabs(["💬 Assistant", "🗂 Base de connaissances", "🧭 Architecture"])
 
 # ---------------- Onglet base de connaissances ----------------
 with tab_kb:
     c1, c2, c3 = st.columns(3)
-    c1.metric("Passages indexés", h["chunks"])
-    c2.metric("Figures indexées", h["images"])
+    c1.metric("Passages indexés", len(visible("chunks")) if h["db"] else 0)
+    c2.metric("Figures indexées", len(visible("images")) if h["db"] else 0)
     c3.metric("Document actif", os.path.basename(st.session_state.pdf_path))
 
     if not h["db"]:
@@ -214,11 +238,11 @@ with tab_kb:
         try:
             st.subheader("Contenu de la base")
             import pandas as pd
-            rows = pd.DataFrame(payloads("chunks"), columns=["source", "type"]).fillna("texte")
+            rows = pd.DataFrame(visible("chunks"), columns=["source", "type"]).fillna("texte")
             st.dataframe(rows.value_counts().reset_index(name="nombre"),
                          hide_index=True, width="stretch")
 
-            figs = pd.DataFrame(payloads("images"), columns=["page", "image_path", "text"])
+            figs = pd.DataFrame(visible("images"), columns=["page", "image_path", "text"])
             figs = figs.rename(columns={"image_path": "path"}).sort_values("page")
             if len(figs):
                 st.subheader("Figures indexées")
@@ -231,7 +255,7 @@ with tab_kb:
             st.warning(f"Lecture de la base impossible : {e}")
 
     pdf = st.session_state.pdf_path
-    if os.path.exists(pdf):
+    if os.path.exists(pdf) and can_read(pdf):
         import pymupdf
         st.subheader("Visionneuse du PDF")
         n_pages = len(pymupdf.open(pdf))
