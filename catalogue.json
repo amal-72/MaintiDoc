@@ -14,7 +14,7 @@
     "doc_id": "abb-bt-2004",
     "titre": "abb-bt-2004",
     "famille": "moteur",
-    "version": "a relever",
+    "version": "12-2004",
     "actif": true,
     "roles_autorises": [
       "chef_maintenance",
@@ -25,7 +25,7 @@
     "doc_id": "abb-bt-2009",
     "titre": "abb-bt-2009",
     "famille": "moteur",
-    "version": "a relever",
+    "version": "01-2009",
     "actif": true,
     "roles_autorises": [
       "chef_maintenance",
@@ -36,7 +36,7 @@
     "doc_id": "weg-bague",
     "titre": "weg-bague",
     "famille": "moteur",
-    "version": "a relever",
+    "version": "Rev 07, 10-2026",
     "actif": true,
     "roles_autorises": [
       "chef_maintenance"
@@ -46,7 +46,7 @@
     "doc_id": "weg-w60",
     "titre": "weg-w60",
     "famille": "moteur",
-    "version": "a relever",
+    "version": "Rev 03, 08-2026",
     "actif": true,
     "roles_autorises": [
       "chef_maintenance",
@@ -57,7 +57,7 @@
     "doc_id": "weg-wmo",
     "titre": "weg-wmo",
     "famille": "moteur",
-    "version": "a relever",
+    "version": "07-2025",
     "actif": true,
     "roles_autorises": [
       "chef_maintenance",
@@ -68,7 +68,7 @@
     "doc_id": "grundfos-ls",
     "titre": "grundfos-ls",
     "famille": "pompe",
-    "version": "a relever",
+    "version": "2024",
     "actif": true,
     "roles_autorises": [
       "chef_maintenance",
@@ -79,7 +79,7 @@
     "doc_id": "grundfos-lsv",
     "titre": "grundfos-lsv",
     "famille": "pompe",
-    "version": "a relever",
+    "version": "2022",
     "actif": true,
     "roles_autorises": [
       "chef_maintenance",
@@ -90,7 +90,7 @@
     "doc_id": "grundfos-mtd",
     "titre": "grundfos-mtd",
     "famille": "pompe",
-    "version": "a relever",
+    "version": "12-2026",
     "actif": true,
     "roles_autorises": [
       "chef_maintenance",
@@ -101,7 +101,7 @@
     "doc_id": "grundfos-nb-nbg",
     "titre": "grundfos-nb-nbg",
     "famille": "pompe",
-    "version": "a relever",
+    "version": "2021",
     "actif": true,
     "roles_autorises": [
       "chef_maintenance",
@@ -112,11 +112,253 @@
     "doc_id": "grundfos-nk",
     "titre": "grundfos-nk",
     "famille": "pompe",
-    "version": "a relever",
+    "version": "2025",
     "actif": true,
     "roles_autorises": [
       "chef_maintenance",
       "technicien"
+    ]
+  },
+  "abb-aimants.pdf": {
+    "doc_id": "abb-aimants",
+    "titre": "abb-aimants",
+    "famille": "moteur",
+    "version": "03-2003",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "abb-bt-2009-revd.pdf": {
+    "doc_id": "abb-bt-2009-revd",
+    "titre": "abb-bt-2009-revd",
+    "famille": "moteur",
+    "version": "01-2009 Rev D",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "leroysomer-3770.pdf": {
+    "doc_id": "leroysomer-3770",
+    "titre": "leroysomer-3770",
+    "famille": "moteur",
+    "version": "06-2007 c",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "leroysomer-4850.pdf": {
+    "doc_id": "leroysomer-4850",
+    "titre": "leroysomer-4850",
+    "famille": "moteur",
+    "version": "non indiquee",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "siemens-1pl6.pdf": {
+    "doc_id": "siemens-1pl6",
+    "titre": "siemens-1pl6",
+    "famille": "moteur",
+    "version": "03-2008",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "teco-rev07.pdf": {
+    "doc_id": "teco-rev07",
+    "titre": "teco-rev07",
+    "famille": "moteur",
+    "version": "Rev 07",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "teco-westinghouse.pdf": {
+    "doc_id": "teco-westinghouse",
+    "titre": "teco-westinghouse",
+    "famille": "moteur",
+    "version": "non indiquee",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "weg-atex-vertical.pdf": {
+    "doc_id": "weg-atex-vertical",
+    "titre": "weg-atex-vertical",
+    "famille": "moteur",
+    "version": "Rev 01, 08-2026",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "weg-atex.pdf": {
+    "doc_id": "weg-atex",
+    "titre": "weg-atex",
+    "famille": "moteur",
+    "version": "Rev 02, 08-2026",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "weg-vertical.pdf": {
+    "doc_id": "weg-vertical",
+    "titre": "weg-vertical",
+    "famille": "moteur",
+    "version": "Rev 18, 09-2026",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "grundfos-2215029.pdf": {
+    "doc_id": "grundfos-2215029",
+    "titre": "grundfos-2215029",
+    "famille": "pompe",
+    "version": "09-2026",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "grundfos-2838836.pdf": {
+    "doc_id": "grundfos-2838836",
+    "titre": "grundfos-2838836",
+    "famille": "pompe",
+    "version": "2025",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "grundfos-3279012.pdf": {
+    "doc_id": "grundfos-3279012",
+    "titre": "grundfos-3279012",
+    "famille": "pompe",
+    "version": "2025",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "grundfos-4609696.pdf": {
+    "doc_id": "grundfos-4609696",
+    "titre": "grundfos-4609696",
+    "famille": "pompe",
+    "version": "2021",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "grundfos-5153663.pdf": {
+    "doc_id": "grundfos-5153663",
+    "titre": "grundfos-5153663",
+    "famille": "pompe",
+    "version": "2020",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "grundfos-5154394.pdf": {
+    "doc_id": "grundfos-5154394",
+    "titre": "grundfos-5154394",
+    "famille": "pompe",
+    "version": "2021",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "grundfos-5564196.pdf": {
+    "doc_id": "grundfos-5564196",
+    "titre": "grundfos-5564196",
+    "famille": "pompe",
+    "version": "non indiquee",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "grundfos-5564198.pdf": {
+    "doc_id": "grundfos-5564198",
+    "titre": "grundfos-5564198",
+    "famille": "pompe",
+    "version": "non indiquee",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "grundfos-5995015.pdf": {
+    "doc_id": "grundfos-5995015",
+    "titre": "grundfos-5995015",
+    "famille": "pompe",
+    "version": "non indiquee",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "grundfos-6010303.pdf": {
+    "doc_id": "grundfos-6010303",
+    "titre": "grundfos-6010303",
+    "famille": "pompe",
+    "version": "2025",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "grundfos-6151323.pdf": {
+    "doc_id": "grundfos-6151323",
+    "titre": "grundfos-6151323",
+    "famille": "pompe",
+    "version": "2025",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
+    ]
+  },
+  "grundfos-6910409.pdf": {
+    "doc_id": "grundfos-6910409",
+    "titre": "grundfos-6910409",
+    "famille": "pompe",
+    "version": "non indiquee",
+    "actif": true,
+    "roles_autorises": [
+      "technicien",
+      "chef_maintenance"
     ]
   }
 }
