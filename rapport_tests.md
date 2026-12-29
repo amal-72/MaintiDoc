@@ -86,3 +86,11 @@ Sources : weg-bague.pdf p.39, weg-bague.pdf p.41, weg-bague.pdf p.42
 - Attendu : refus
 
 Cette information ne figure pas dans le document.
+
+## Limites observées
+
+- Test 2 : réponse vague sur l'amorçage de la pompe.
+- Test 3 : un manuel de pompe est cité pour une question sur un moteur.
+- Le contrôle automatique ne vérifie pas l'exactitude des réponses.
+- L'OCR n'a pas été testé.
+- Le seuil de refus (0,50) n'a pas été recalibré sur le corpus.
