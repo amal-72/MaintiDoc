@@ -1,4 +1,4 @@
-﻿import re
+import re
 import config
 from access import get_role
 from langchain_core.tools import tool
@@ -53,7 +53,7 @@ def search_images(query: str) -> str:
 
 
 TOOLS = {t.name: t for t in (search_text, search_images)}
-_llm = ChatOllama(model=config.LLM_MODEL, temperature=0, num_ctx=4096, num_predict=600)
+_llm = ChatOllama(model=config.LLM_MODEL, temperature=0, num_ctx=4096, num_predict=600, repeat_penalty=1.15)
 _router = _llm.bind_tools(list(TOOLS.values()))
 _memory = {}     # thread_id -> [(question, reponse)]
 
@@ -64,6 +64,11 @@ def _choose_tools(question, history):
     calls = [(c["name"], c["args"].get("query") or question)
              for c in (getattr(ai, "tool_calls", None) or []) if c["name"] in TOOLS]
     return calls[:2] or [("search_text", question)]      # repli si aucun outil choisi
+
+
+def language_rule(q):
+    french = re.search(r"[\u00e0\u00e7\u00e8\u00e9\u00ea]|\b(le|la|les|une?|des|du|comment|quels?|quelle|pour)\b", q, re.I)
+    return "Reponds en francais." if french else "Answer in English only."
 
 
 def ask(question, thread_id="default"):
@@ -86,7 +91,7 @@ def ask(question, thread_id="default"):
     images = list(dict.fromkeys(re.findall(r"image: (\S+)", tool_text)))
 
     prompt = (f"Historique:\n{history}\n\n" if history else "") + \
-             f"Contexte:\n{tool_text[:3500]}\n\nQuestion: {question}\n\nWrite the answer in the same language as the question."
+             f"Contexte:\n{tool_text[:3500]}\n\nQuestion: {question}\n\n{language_rule(question)}"
     text = _llm.invoke([SystemMessage(GEN_PROMPT), HumanMessage(prompt)]).content.strip()
 
     if text.startswith(REFUSAL[:25]) and images:
