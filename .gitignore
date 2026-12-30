@@ -7,3 +7,5 @@ data/*.pdf
 data/corpus/
 
 users.json
+
+data/photos/
