@@ -4,7 +4,7 @@ from access import get_role
 from langchain_core.tools import tool
 from langchain_core.messages import SystemMessage, HumanMessage
 from langchain_ollama import ChatOllama
-from retrieval.search import retrieve, search_figures as _search_images
+from retrieval.search import retrieve, retrieve_dense, search_figures as _search_images
 
 MIN_SCORE = 0.50
 REFUSAL = "Cette information ne figure pas dans le document."
@@ -76,7 +76,7 @@ def ask(question, thread_id="default"):
     history = "\n".join(f"Q: {q}\nR: {a[:300]}" for q, a in hist[-2:])
 
     # garde-fou : question trop eloignee du document
-    top = retrieve(question, k=1)
+    top = retrieve_dense(question, k=1)
     if not top or top[0]["score"] < MIN_SCORE:
         hist.append((question, REFUSAL))
         return REFUSAL, [], [], []
