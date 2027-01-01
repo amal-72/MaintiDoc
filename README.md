@@ -185,3 +185,7 @@ Les résultats du pilote, ses limites et les étapes de relecture figurent dans 
 ## Traitement automatique V2
 
 Le bilan de la génération, du tri et de l’entraînement expérimental figure dans [bilan_v2_auto.md](bilan_v2_auto.md).
+
+## Bilan V2 final
+
+Les résultats corrigés et les limites de la validation automatique figurent dans [bilan_v2_final.md](bilan_v2_final.md).

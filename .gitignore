@@ -44,3 +44,8 @@ patch_*.py
 /dataset/v2_auto_final_decisions.jsonl
 /dataset/v2_auto_final_positifs.jsonl
 /dataset/v2_auto_natural_metrics.json
+/dataset/v2_auto_audit.json
+/dataset/v2_auto_dedup_positifs.jsonl
+/dataset/v2_auto_dedup_audit.json
+/models/reranker-v2-final/
+/dataset/v2_final_natural_metrics.json
