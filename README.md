@@ -170,8 +170,10 @@ Démarrer l'API avec \`python -m uvicorn api:app --port 8000\`, puis le bot
 avec \`python bot.py\`. Le bot utilise MAINTIDOC_API_URL, par défaut
 http://127.0.0.1:8000, et MAINTIDOC_API_KEY pour les appels à l'API.
 Les consultations utilisent GET /equipment/{equipment_id}/history et
-GET /equipment/{equipment_id}/tickets. Les commandes de préparation et
-d'approbation des tickets utilisent encore workflow_ticket.py localement.
+GET /equipment/{equipment_id}/tickets. La préparation utilise POST /ticket-drafts
+et la décision POST /ticket-drafts/{draft_id}/decision.
+L'onglet Maintenance de Streamlit propose ces parcours et un test sur base
+temporaire. Le test complet doit encore réussir dans cet environnement.
 
 Les tests du client HTTP utilisent un transport simulé. Une session Telegram
 réelle reste nécessaire pour valider l'intégration complète.

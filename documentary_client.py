@@ -36,3 +36,9 @@ class DocumentaryClient:
             response = await client.get(path)
             response.raise_for_status()
             return response.json()
+
+    async def prepare_ticket(self, equipment_id, problem):
+        return await self._post("/ticket-drafts", json={"equipment_id": equipment_id, "probleme": problem})
+
+    async def decide_ticket(self, draft_id, decision):
+        return await self._post(f"/ticket-drafts/{draft_id}/decision", json={"decision": decision})

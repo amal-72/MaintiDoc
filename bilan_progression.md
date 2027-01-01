@@ -68,3 +68,12 @@ sur l'amorçage a affiché les pages sources après correction. La question
 sur la pizza a été refusée. La photo test.jpg a conduit à une demande de
 plaque signalétique. Le test de préparation du brouillon LangGraph utilise
 des consultations simulées.
+
+## Mise à jour des quatre étapes
+
+- V1 — Parcours documentaire observé dans Streamlit avec citations et refus hors corpus.
+- V2 — Fusion multimodale essayée. OCR réel indisponible sans Tesseract. Aucun fine-tuning réalisé faute de données vérifiées suffisantes.
+- V3 — Consultation et annulation d'un brouillon observées dans Streamlit. Le test complet sur base temporaire échoue sur un refus de consultation. La création réelle reste à valider.
+- V4 — Préparation et décision des tickets exposées par FastAPI et utilisées par le client Telegram. Les 23 tests unitaires passent, avec des composants simulés. Aucun nouvel échange Telegram réel validé. La construction Docker reste bloquée par un délai de connexion au registre.
+
+Les données de benchmark locales restent hors des commits.

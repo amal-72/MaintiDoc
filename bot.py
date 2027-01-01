@@ -1,12 +1,10 @@
-﻿import asyncio, os, secrets
+import asyncio, os, secrets
 
 os.environ["MAINTIDOC_ROLE"] = "technicien"
 
 from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, ContextTypes, filters
-from langgraph.types import Command
 from documentary_client import DocumentaryClient
-from workflow_ticket import app as workflow
 
 ALLOWED = os.getenv("MAINTIDOC_TG_ID", "")
 PENDING = {}
@@ -73,12 +71,10 @@ async def create(u, c):
         return
     if len(c.args) < 2:
         return await reply(u, "Usage : /create_ticket P-101 description")
-    cfg = {"configurable": {"thread_id": secrets.token_hex(8)}}
-    data = {"user": "tech1", "equipment_id": c.args[0], "probleme": " ".join(c.args[1:])}
-    out = await asyncio.to_thread(workflow.invoke, data, cfg)
+    out = await backend.prepare_ticket(c.args[0], " ".join(c.args[1:]))
     code = secrets.token_hex(3)
-    PENDING[u.effective_user.id] = (code, cfg)
-    b = out["__interrupt__"][0].value["brouillon"]
+    PENDING[u.effective_user.id] = (code, out["draft_id"])
+    b = out["brouillon"]
     await reply(u, f"{b['equipment_id']}\n{b['title']}\n{b['description']}\n\n/approve {code}  ou  /cancel")
 
 
@@ -88,8 +84,8 @@ async def decide(u, c, decision):
     pending = PENDING.get(u.effective_user.id)
     if not pending or (decision == "oui" and c.args != [pending[0]]):
         return await reply(u, "Aucun brouillon correspondant")
+    out = await backend.decide_ticket(pending[1], decision)
     del PENDING[u.effective_user.id]
-    out = await asyncio.to_thread(workflow.invoke, Command(resume=decision), pending[1])
     await reply(u, out["resultat"])
 
 

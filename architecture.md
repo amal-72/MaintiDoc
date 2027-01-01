@@ -19,7 +19,7 @@ api.py expose /health, /ask et /analyze. app.py fournit l'interface Streamlit.
 vision/ analyse une photographie avec le VLM et peut demander une clarification.
 workflow_ticket.py orchestre la consultation et la préparation de brouillons
 avec LangGraph et les outils du serveur MCP mcp_server.py. Le workflow attend
-une décision humaine avant la création d'un ticket. Le bot Telegram utilise FastAPI pour la recherche, les photos et les consultations. Le workflow de tickets reste local au bot.
+une décision humaine avant la création d'un ticket. Le bot Telegram utilise FastAPI pour la recherche, les photos, les consultations et les décisions sur les brouillons. Streamlit propose un onglet Maintenance avec consultation, préparation, décision et test sur base temporaire.
 
 ## Exécution
 

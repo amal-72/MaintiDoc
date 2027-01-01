@@ -1,3 +1,5 @@
+from typing import Literal
+from uuid import UUID
 from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -92,3 +94,48 @@ def equipment_tickets(equipment_id: str, x_api_key: str = Header(default="")):
     set_role(user["role"])
     from workflow_ticket import call
     return call("get_open_tickets", equipment_id=equipment_id)
+
+
+class DraftIn(BaseModel):
+    equipment_id: str
+    probleme: str
+
+
+class DraftDecision(BaseModel):
+    decision: Literal["oui", "non"]
+
+
+@app.post("/ticket-drafts")
+def prepare_ticket(body: DraftIn, x_api_key: str = Header(default="")):
+    user = authenticate(x_api_key)
+    if not user:
+        raise HTTPException(status_code=401, detail="Cle invalide")
+    set_role(user["role"])
+    from uuid import uuid4
+    from workflow_ticket import app as workflow
+
+    draft_id = str(uuid4())
+    cfg = {"configurable": {"thread_id": f"{user['user']}:{draft_id}"}}
+    result = workflow.invoke({"user": user["user"], "equipment_id": body.equipment_id,
+                              "probleme": body.probleme}, cfg)
+    interrupts = result.get("__interrupt__", [])
+    if not interrupts:
+        raise HTTPException(status_code=409, detail="Brouillon indisponible")
+    return {"draft_id": draft_id, **interrupts[0].value}
+
+
+@app.post("/ticket-drafts/{draft_id}/decision")
+def decide_ticket(draft_id: UUID, body: DraftDecision, x_api_key: str = Header(default="")):
+    user = authenticate(x_api_key)
+    if not user:
+        raise HTTPException(status_code=401, detail="Cle invalide")
+    set_role(user["role"])
+    from langgraph.types import Command
+    from workflow_ticket import app as workflow
+
+    cfg = {"configurable": {"thread_id": f"{user['user']}:{draft_id}"}}
+    state = workflow.get_state(cfg)
+    if not state.next:
+        raise HTTPException(status_code=409, detail="Brouillon absent ou deja traite")
+    result = workflow.invoke(Command(resume=body.decision), cfg)
+    return {"resultat": result.get("resultat")}
