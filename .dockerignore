@@ -1,0 +1,9 @@
+.venv/
+.git/
+__pycache__/
+*.pyc
+data/
+dataset/
+*.db
+users.json
+*.tmp
