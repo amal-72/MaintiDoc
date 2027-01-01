@@ -189,3 +189,7 @@ Le bilan de la génération, du tri et de l’entraînement expérimental figure
 ## Bilan V2 final
 
 Les résultats corrigés et les limites de la validation automatique figurent dans [bilan_v2_final.md](bilan_v2_final.md).
+
+## Bilan V3
+
+Les essais métier et leurs limites figurent dans [bilan_v3.md](bilan_v3.md).
