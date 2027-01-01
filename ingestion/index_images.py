@@ -1,3 +1,5 @@
+from llm_config import documentary_llm
+import os
 import ollama
 from PIL import Image
 from sentence_transformers import SentenceTransformer
@@ -8,8 +10,8 @@ from store import get_store
 import config
 from ingestion.extract import extract_pdf
 
-Settings.embed_model = HuggingFaceEmbedding(model_name=config.EMBED_MODEL)
-Settings.llm = None
+Settings.embed_model = HuggingFaceEmbedding(model_name=config.EMBED_MODEL, cache_folder=os.getenv("HF_HOME"))
+Settings.llm = documentary_llm()
 
 PROMPT = ("Describe this technical figure precisely in 3 sentences: "
           "its components, the flow between them, and any visible text.")
@@ -49,5 +51,3 @@ def index_images(pdf_path):
 
 if __name__ == "__main__":
     print(index_images("data/attention.pdf"), "images indexees")
-
-
