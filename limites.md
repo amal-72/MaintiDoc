@@ -7,3 +7,6 @@
 - Le statut OK du rapport automatique ne vérifie pas l'exactitude.
 
 - OCR non teste : siemens-1pl6.pdf p.80 semble scannee.
+
+- Lenteur : 110 s observees pour une reponse dans Streamlit.
+- Certaines figures indexees semblent inutiles (QR codes, legendes repetees).
