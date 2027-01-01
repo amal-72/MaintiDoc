@@ -24,3 +24,29 @@ sous les noms listés dans `catalogue.json`. Puis : `python index_corpus.py`.
 
 ## Tests
 `python test_rapport.py` produit `rapport_tests.md`.
+
+## Lancement
+Prerequis : Docker, Ollama, environnement .venv active.
+
+    docker compose up -d
+    $env:MAINTIDOC_ROLE = "technicien"
+    streamlit run app.py
+
+Ticket avec approbation (MCP + LangGraph) :
+
+    $env:MAINTIDOC_SECRET = [guid]::NewGuid().ToString()
+    python workflow_ticket.py P-101 "Fuite garniture"
+
+Bot Telegram : definir TELEGRAM_TOKEN, MAINTIDOC_TG_ID et MAINTIDOC_SECRET, puis :
+
+    python bot.py
+
+Commandes : /start /ask /history /tickets /create_ticket /approve /cancel, ou photo avec question en legende.
+
+## Limites
+- Utilisateurs, roles et historique simules.
+- Le bot appelle les fonctions Python directement, sans passer par FastAPI.
+- Reranker non adapte, pas de metriques nDCG@5 / MRR@10.
+- Application non conteneurisee, pas d'evaluation sur 150 scenarios.
+- Reponses lentes (environ 2 min par question, 4 min par photo dans le bot).
+- Voir aussi limites.md.

@@ -5,49 +5,70 @@
 - Question : How to prime the pump before start-up?
 - Attendu : pompe
 
-To prime the pump before startup, follow these steps:
+To prime the pump, follow these steps:
 
-1. Fill the inlet pipe and the pump with liquid.
-2. Vent them by loosening the vent screw (vent hole) and the plug for shaft seal flushing.
-3. Close the outlet isolating or throttle valve.
+For both closed and open systems where the liquid level is above the pump inlet:
+1. Close the isolating valve in the outlet pipe and slowly open the isolating valve in the inlet pipe.
+2. Loosen the priming plug to vent the pump.
+3. Once liquid runs out, tighten the priming plug.
 
-Ensure that the escaping water does not cause injury to persons or damage to the motor or other components, especially in hot-water installations where scalding hot water poses a risk.
+For inlet operation with a non-return valve:
+1. Close the isolating valve in the outlet pipe and slowly open the isolating valve in the inlet pipe.
+2. Remove the priming plug indicated by M.
+3. Pour liquid through the hole until both the inlet pipe and pump are completely filled with liquid.
+4. Fit the priming plug indicated by M.
 
-Sources : grundfos-2838836.pdf p.32, grundfos-6010303.pdf p.25, grundfos-ls.pdf p.18
+Ensure that you pay attention to the orientation of the priming hole, especially in hot-liquid installations for scalding risks or cold-liquid installations for freezing risks.
+
+Sources : grundfos-2838836.pdf p.32, grundfos-ls.pdf p.17, grundfos-nb-nbg.pdf p.30
 
 ## Test 2 : OK
 - Rôle : technicien
 - Question : Comment amorcer la pompe avant le démarrage ?
 - Attendu : pompe
 
-Avant de démarrer la pompe, il faut assurer que l'appareil est correctement rempli d'eau et évacuer les gaz présents dans le système selon les instructions fournies pour chaque document spécifique. Il n'est pas mentionné comment amorcer spécifiquement la pompe avant son démarrage.
+Avant de démarrer la pompe, il faut remplir et dégager correctement le système d'alimentation en eau. Il est important de vérifier les étapes suivantes :
 
-Sources : grundfos-5564196.pdf p.19, grundfos-ls.pdf p.19, grundfos-lsv.pdf p.17
+1. Effectuer des contrôles pré-démarrage (voir section Pré-démarrage).
+2. Échauffer la pompe selon les instructions spécifiques pour votre modèle.
+3. Vérifier que le système d'alimentation en eau est propre et dégagé de tout matériau étranger, comme des conservateurs, du liquide test ou de l'huile de graissage.
+4. Pour certains modèles, il peut être nécessaire de vider la pompe avant son démarrage pour évacuer les fluides restés dans le système d'alimentation en eau.
 
-## Test 3 : ECHEC
+Une fois ces étapes vérifiées et réalisées, vous pouvez commencer à chauffer la pompe selon les instructions fournies par l'entreprise Grundfos. Une fois chauffée, attendre que la température de la pompe atteigne celle indiquée sur le tableau d'affichage avant de démarrer la pompe.
+
+Sources : grundfos-2838836.pdf p.32, grundfos-ls.pdf p.17, grundfos-nb-nbg.pdf p.30
+
+## Test 3 : OK
 - Rôle : technicien
 - Question : How often should motor bearings be lubricated?
 - Attendu : moteur
 
-Motor bearings with grease-lubrication systems should be relubricated annually or according to the interval indicated on the bearing nameplate, whichever occurs first. For squirrel cage motors like W60 2022 Line - Horizontal, this maintenance is specified under section 7.9.1 of the manual titled "Bearing Maintenance".
+Motor bearings with grease nipples are greased based on intervals available in the technical catalogue ref.5147 (www.leroy-somer.com). For motors without grease nipples, they need to be cleaned and filled with new grease every two years if stored for more than 2 years.
 
-Sources : grundfos-6151323.pdf p.11, weg-atex.pdf p.41, weg-wmo.pdf p.1
+Sources : leroysomer-4850.pdf p.16, weg-atex.pdf p.18, weg-wmo.pdf p.1
 
 ## Test 4 : OK
 - Rôle : technicien
 - Question : How to check motor insulation resistance?
 - Attendu : moteur
 
-To check the motor insulation resistance, follow these steps:
+To check the motor insulation resistance:
 
-1. Ensure that the motor is turned off and stopped.
-2. Connect the stator windings to the motor frame and ground them until all residual electrostatic charges are removed.
-3. Ground capacitors if any present before disconnecting and separating the terminals for measurement.
-4. Use a Megohmmeter to measure the insulation resistance of the motor windings with testing voltage in accordance with Table 4.1 and IEEE43 standard.
+1. Disconnect all connections from the stator terminals.
+2. Remove or disconnect any CTs (Current Transformers) and PTs (Potential Transformers), if present, and insulate them properly.
+3. Ground the motor frame to ensure safety during testing.
+4. Measure the winding temperature before starting the test.
+5. Ensure that all temperature sensors are grounded as well.
+6. Check for humidity levels in the environment.
 
-Before starting, make sure all connections to stator terminals are disconnected, CTs (if any) are insulated, and the motor frame is grounded.
+For insulation resistance measurement:
+- The Megohmmeter should be connected between the motor frame and the stator windings, which must be measured with a Megohmmeter according to Table 4.1 (from [doc:teco-westinghouse.pdf][p.20]).
+- Measure the winding temperature before testing.
+- Ground all temperature sensors for accurate readings.
 
-Sources : weg-atex-vertical.pdf p.24, weg-vertical.pdf p.22, weg-w60.pdf p.23
+The insulation resistance measurement should ideally be done in the main terminal box, as mentioned on page 22 of [doc:weg-vertical.pdf] and [doc:weg-atex.pdf].
+
+Sources : teco-westinghouse.pdf p.20, weg-atex.pdf p.22, weg-vertical.pdf p.22
 
 ## Test 5 : OK
 - Rôle : technicien
@@ -61,24 +82,28 @@ Cette information ne figure pas dans le document.
 - Question : slip ring brush holder maintenance
 - Attendu : moteur
 
-The maintenance of the slip ring and brushes involves several key points as outlined in the document:
+For the maintenance of slip-ring brushes, you should check the state of the commutator monthly and clean it with a petrol-soaked rag if dirty. Ensure that the brushes slide freely in their cage, are seated uniformly on the slip-rings without any grease or surface roughness, and show no signs of wear as far as the shunt. If there is too much wear, replace them with new ones of the same number and quality as the original ones and grind the contact surfaces. Use a fine emery cloth wound around the slip-rings to finish grinding. After grinding, check for abrasive particles on the brush surfaces and clean them carefully. Regularly blow inside the machine with compressed dry air to clear out any coal dust from shields, brush holders, commutator, commutator terminals, windings, and insulating components.
 
-- The brush holders must be kept in a radial direction regarding the slip rings, with no more than 4 mm from their contact surfaces to prevent damage or rupture.
-- Brushes should be inspected weekly for free slide within the holder. Worn brushes need to be replaced immediately.
-- For wound rotor motors operating consistently in one rotation direction, the brushes must only face this direction and not alternate.
-
-Following these procedures ensures proper maintenance of slip rings and brushes, preventing issues such as wear or damage.
-
-Sources : weg-vertical.pdf p.43, weg-vertical.pdf p.44, weg-vertical.pdf p.53
+Sources : leroysomer-3770.pdf p.17, teco-rev07.pdf p.38, weg-vertical.pdf p.31
 
 ## Test 7 : OK
 - Rôle : chef_maintenance
 - Question : slip ring brush holder maintenance
 - Attendu : moteur
 
-The manual provides instructions for maintaining the slip ring motor's brush holder, including adapting the set of brushes to real working conditions if the load differs from rated conditions and operating intermittently. For proper grounding, ensure that any shaft grounding brush is properly installed to prevent electric current through bearings which could damage them. Additionally, regular cleaning with appropriate tools like brushes or clean cotton cloths should be done to keep both the frame and inside of the motor free of dust, debris, and oils for efficient heat exchange with the environment.
+For proper maintenance of a slip-ring motor's brush holder system:
 
-Sources : weg-bague.pdf p.39, weg-bague.pdf p.41, weg-bague.pdf p.42
+- Inspect brushes for wear and surface condition regularly.
+- Clean the compartment where brushes are housed with extreme care to avoid damaging them further.
+- Ensure that brushes slide freely within their holders without any obstruction or damage.
+- Check if brushes are seated uniformly on the slip rings, ensuring they do not show signs of excessive wear as far as shunt is concerned. If there's too much wear, replace them with new ones and grind the contact surface to ensure a proper fit.
+- Use appropriate tools for grinding such as roughened bends before inserting brushes into holders, followed by fine emery cloth wound around slip rings, ending with very fine sandpaper applied in the normal direction of rotation. 
+- After grinding, inspect brush surfaces for any abrasive particles and clean them thoroughly.
+- Regularly blow compressed dry air inside the machine to clear coal dust from shields, brush holders, commutator, commutator terminals, windings, etc.
+
+Maintenance also includes checking insulation components with a clean cloth, ensuring there are no sparks under brushes when motor is rotating. Follow WEG's recommendations for reconditioning or replacing any damaged parts if needed.
+
+Sources : leroysomer-3770.pdf p.17, weg-bague.pdf p.38, weg-bague.pdf p.53
 
 ## Test 8 : OK
 - Rôle : visiteur
@@ -86,11 +111,3 @@ Sources : weg-bague.pdf p.39, weg-bague.pdf p.41, weg-bague.pdf p.42
 - Attendu : refus
 
 Cette information ne figure pas dans le document.
-
-## Limites observées
-
-- Test 2 : réponse vague sur l'amorçage de la pompe.
-- Test 3 : un manuel de pompe est cité pour une question sur un moteur.
-- Le contrôle automatique ne vérifie pas l'exactitude des réponses.
-- L'OCR n'a pas été testé.
-- Le seuil de refus (0,50) n'a pas été recalibré sur le corpus.

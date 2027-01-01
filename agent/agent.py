@@ -4,7 +4,7 @@ from access import get_role
 from langchain_core.tools import tool
 from langchain_core.messages import SystemMessage, HumanMessage
 from langchain_ollama import ChatOllama
-from retrieval.search import retrieve, search_figures as _search_images
+from retrieval.search import retrieve, retrieve_dense, search_figures as _search_images
 
 MIN_SCORE = 0.50
 REFUSAL = "Cette information ne figure pas dans le document."
@@ -29,7 +29,9 @@ GEN_PROMPT = (
     "Tu es MaintiDoc, un assistant documentaire. Reponds UNIQUEMENT avec le contexte "
     "fourni, sans connaissances generales. Si le contexte ne contient pas la reponse, "
     f"reponds exactement : '{REFUSAL}'. Reponds en quelques phrases, dans la langue "
-    "de la question. Ne recopie pas les chemins de fichiers."
+    "de la question. Ne recopie pas les chemins de fichiers. "
+    "Une consigne de stockage ne repond pas a une question sur la maintenance "
+    "en service. Si le contexte dit ou trouver la valeur (plaque signaletique), dis-le."
 )
 
 
@@ -39,7 +41,7 @@ def search_text(query: str) -> str:
     res = retrieve(query, k=3)
     if not res:
         return "Aucun passage."
-    return "\n\n".join(f"[doc:{r['source']}][p.{r['page']}] {r['text'][:700]}" for r in res)
+    return "\n\n".join(f"[doc:{r['source']}][p.{r['page']}] {r['text']}" for r in res)
 
 
 @tool
@@ -53,7 +55,7 @@ def search_images(query: str) -> str:
 
 
 TOOLS = {t.name: t for t in (search_text, search_images)}
-_llm = ChatOllama(model=config.LLM_MODEL, temperature=0, num_ctx=4096, num_predict=600, repeat_penalty=1.15)
+_llm = ChatOllama(model=config.LLM_MODEL, temperature=0, num_ctx=6144, num_predict=600, repeat_penalty=1.15)
 _router = _llm.bind_tools(list(TOOLS.values()))
 _memory = {}     # thread_id -> [(question, reponse)]
 
@@ -76,12 +78,14 @@ def ask(question, thread_id="default"):
     history = "\n".join(f"Q: {q}\nR: {a[:300]}" for q, a in hist[-2:])
 
     # garde-fou : question trop eloignee du document
-    top = retrieve(question, k=1)
+    top = retrieve_dense(question, k=1)
     if not top or top[0]["score"] < MIN_SCORE:
         hist.append((question, REFUSAL))
         return REFUSAL, [], [], []
 
     calls = _choose_tools(question, history)
+    if not history:
+        calls = list(dict.fromkeys((n, question if n == "search_text" else q) for n, q in calls))
     results = [TOOLS[name].invoke({"query": q}) for name, q in calls]
     tool_text = "\n\n".join(results)
 
@@ -91,7 +95,7 @@ def ask(question, thread_id="default"):
     images = list(dict.fromkeys(re.findall(r"image: (\S+)", tool_text)))
 
     prompt = (f"Historique:\n{history}\n\n" if history else "") + \
-             f"Contexte:\n{tool_text[:3500]}\n\nQuestion: {question}\n\n{language_rule(question)}"
+             f"Contexte:\n{tool_text[:8000]}\n\nQuestion: {question}\n\n{language_rule(question)}"
     text = _llm.invoke([SystemMessage(GEN_PROMPT), HumanMessage(prompt)]).content.strip()
 
     if text.startswith(REFUSAL[:25]) and images:

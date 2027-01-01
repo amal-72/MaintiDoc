@@ -1,4 +1,4 @@
-﻿import glob
+import glob
 import os
 import re
 import time
@@ -15,10 +15,10 @@ st.set_page_config(page_title="MaintiDoc", page_icon="🔧", layout="wide")
 
 REFUSAL_START = "Cette information ne figure pas"
 EXAMPLES = [
-    "What is scaled dot-product attention?",
-    "Et combien de têtes utilise-t-on ?",
-    "Show the multi-head attention diagram",
-    "What BLEU score does the Transformer reach?",
+    "How to prime the pump before start-up?",
+    "How to check motor insulation resistance?",
+    "slip ring brush holder maintenance",
+    "What is the recipe for pizza?",
 ]
 
 st.markdown("""
@@ -40,7 +40,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-for key, default in [("pdf_path", "data/attention.pdf"), ("history", []),
+for key, default in [("pdf_path", "data/corpus/pompes/grundfos-ls.pdf"), ("history", []),
                      ("thread", str(uuid.uuid4()))]:
     if key not in st.session_state:
         st.session_state[key] = default
@@ -227,7 +227,7 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-tab_chat, tab_kb, tab_arch = st.tabs(["💬 Assistant", "🗂 Base de connaissances", "🧭 Architecture"])
+tab_chat, tab_kb, tab_arch, tab_photo = st.tabs(["💬 Assistant", "🗂 Base de connaissances", "🧭 Architecture", "Photo"])
 
 # ---------------- Onglet base de connaissances ----------------
 with tab_kb:
@@ -340,3 +340,30 @@ with tab_chat:
                 st.session_state.history += [
                     {"role": "user", "content": question, "pages": [], "images": [], "tools": []},
                     msg]
+
+
+with tab_photo:
+    photo = st.file_uploader("Photo d'un equipement", type=["jpg", "jpeg", "png"])
+    with st.form("photo_form"):
+        q = st.text_input("Votre question sur cette photo")
+        go = st.form_submit_button("Analyser la photo")
+    if photo:
+        st.image(photo, width=400)
+        if go:
+            import tempfile
+            with tempfile.NamedTemporaryFile(delete=False) as f:
+                f.write(photo.getvalue())
+            try:
+                with st.spinner("Analyse (quelques minutes)..."):
+                    from vision.photo import answer
+                    r = answer(f.name, q)
+            finally:
+                os.remove(f.name)
+            st.write(f"Equipement identifie : {r.analyse.equipement}")
+            if r.demande_clarification:
+                st.warning(r.demande_clarification)
+            else:
+                st.write(r.reponse)
+                st.caption(" | ".join(r.citations))
+                for note in r.incertitudes:
+                    st.info(note)
