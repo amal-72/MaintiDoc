@@ -157,3 +157,5 @@ yarl==1.25.1
 zstandard==0.25.0
 
 mcp>=1.10,<2
+
+python-telegram-bot>=21,<23

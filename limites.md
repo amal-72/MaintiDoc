@@ -10,3 +10,5 @@
 
 - Lenteur : 110 s observees pour une reponse dans Streamlit.
 - Certaines figures indexees semblent inutiles (QR codes, legendes repetees).
+
+- Bot : environ 4 min pour analyser une photo.
