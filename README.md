@@ -50,3 +50,6 @@ Commandes : /start /ask /history /tickets /create_ticket /approve /cancel, ou ph
 - Application non conteneurisee, pas d'evaluation sur 150 scenarios.
 - Reponses lentes (environ 2 min par question, 4 min par photo dans le bot).
 - Voir aussi limites.md.
+  
+
+Le corpus PDF et users.json ne sont pas inclus et doivent etre ajoutes localement.
