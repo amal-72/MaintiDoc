@@ -177,3 +177,7 @@ temporaire. Le test complet doit encore réussir dans cet environnement.
 
 Les tests du client HTTP utilisent un transport simulé. Une session Telegram
 réelle reste nécessaire pour valider l'intégration complète.
+
+## Expérimentation V2
+
+Les résultats du pilote, ses limites et les étapes de relecture figurent dans [bilan_v2.md](bilan_v2.md).

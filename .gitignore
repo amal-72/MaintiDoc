@@ -17,3 +17,13 @@ patch_*.py
 tickets.db
 *.bak
 patch_*.py
+
+# Poids et jeux V2 expérimentaux locaux
+/models/reranker-v2-pilote/
+/dataset/v2_pilote_extraction.jsonl
+/dataset/v2_essai_relecture.jsonl
+/dataset/v2_a_relire.jsonl
+/dataset/v2_verifies.jsonl
+/dataset/v2_test_questions.jsonl
+/dataset/v2_test_reviews.jsonl
+/dataset/v2_test_metrics.json
