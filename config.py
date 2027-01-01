@@ -9,3 +9,5 @@ LLM_MODEL = "qwen2.5:3b"
 VLM_MODEL = "qwen2.5vl:3b"
 
 QDRANT_URL = "http://127.0.0.1:6333"
+
+CLIP_TEXT_MODEL = "sentence-transformers/clip-ViT-B-32-multilingual-v1"

@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 import config
 from agent.agent import ask, REFUSAL
+from vision.clarification import clarification_si_inconnu
 
 
 class PhotoAnalysis(BaseModel):
@@ -48,16 +49,22 @@ def answer(path, question):
     if not kind or not question.strip():
         return Reponse(analyse=a, demande_clarification=
                        "Precisez l'equipement (pompe ou moteur), sa reference et votre question.")
-    query = f"{question} ({kind} {a.texte_lisible[:80]})"
+    query = f"{question} ({kind})"
     text = ask(query, thread_id=str(uuid.uuid4()))[0]
-    if re.search(r"ne figure pas|not (provided|specified|mentioned)|"
-                 r"does not (specify|contain|mention|provide)", text, re.I):
+    if text.startswith(REFUSAL[:25]) or re.search(
+            r"ne figure pas|not (provided|specified|mentioned)|does not",
+            text.split(".")[0], re.I):
         return Reponse(analyse=a, demande_clarification=
                        "Aucun passage pertinent. Envoyez la plaque signaletique ou la reference.")
+    citations = re.findall(r"[\w.-]+\.pdf p\.\d+", text)
+    message = clarification_si_inconnu(a.texte_lisible, citations)
+    if message:
+        return Reponse(analyse=a, demande_clarification=message)
     return Reponse(
         analyse=a, reponse=text,
         citations=re.findall(r"[\w.-]+\.pdf p\.\d+", text),
         incertitudes=["Identification a partir d'une seule photo.",
+                      f"Les manuels cites peuvent ne pas correspondre au modele photographie (texte lu : {a.texte_lisible[:40]}).",
                       "Pas un diagnostic : verification par un technicien habilite."])
 
 

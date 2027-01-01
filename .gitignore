@@ -9,3 +9,11 @@ data/corpus/
 users.json
 
 data/photos/
+
+tickets.db
+*.bak
+patch_*.py
+
+tickets.db
+*.bak
+patch_*.py
