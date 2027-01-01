@@ -1,4 +1,5 @@
 import os
+import logging
 from pathlib import Path
 
 import pymupdf as fitz
@@ -15,10 +16,12 @@ def make_doc(text, meta):
 
 def ocr(page):
     try:
-        tp = page.get_textpage_ocr(language="fra+eng", dpi=300, full=True)
+        language = os.getenv("MAINTIDOC_OCR_LANG", "fra+eng")
+        tp = page.get_textpage_ocr(language=language, dpi=300, full=True)
         return page.get_text(textpage=tp)
     except Exception as e:
-        print(f"[page {page.number + 1}] OCR impossible : {e}")
+        logging.getLogger(__name__).warning(
+            "OCR impossible page %s : %s", page.number + 1, e)
         return ""
 
 
