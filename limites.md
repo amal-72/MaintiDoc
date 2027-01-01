@@ -1,0 +1,7 @@
+﻿# Limites observées
+
+## Fréquence de lubrification des roulements (test 3) : PARTIEL
+- Attendu : consulter la plaque signalétique (leroysomer-4850.pdf p.16).
+- Observé avec qwen2.5:3b et qwen2.5:7b : plaque signalétique omise,
+  consignes de stockage mélangées à la maintenance.
+- Le statut OK du rapport automatique ne vérifie pas l'exactitude.
