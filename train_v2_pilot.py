@@ -88,6 +88,7 @@ def main():
     parser.add_argument("--data", default="dataset/v2_pilote_extraction.jsonl")
     parser.add_argument("--output", default="models/reranker-v2-pilote")
     parser.add_argument("--batch", type=int, default=16)
+    parser.add_argument("--automatic", action="store_true", help="Require automatic crossencoder labels")
     args = parser.parse_args()
     output = Path(args.output)
     if output.exists():
@@ -96,6 +97,9 @@ def main():
     torch.manual_seed(42)
     rng = random.Random(42)
     rows = load_rows(args.data)
+    if args.automatic and any(r.get("review_status") != "automatic_crossencoder" or
+                              r.get("auto_accepted") is not True for r in rows):
+        raise SystemExit("Expected automatically accepted crossencoder labels.")
     splits = {name: [r for r in rows if r["split"] == name] for name in ("train", "val", "test")}
     if not all(splits.values()):
         raise SystemExit("All document splits must be nonempty.")
@@ -127,7 +131,8 @@ def main():
             print(f"Training {i + len(batch)}/{len(train)}", flush=True)
     print("Evaluating held-out documents", flush=True)
     metrics = evaluate({"initial": initial, "adapted": model}, tokenizer, splits["test"], args.batch)
-    report = {"scope": "experimental extractive cloze, weak labels, controlled candidate pools",
+    report = { "scope": ("automatic rule-extracted QA, weak labels, controlled candidate pools"
+                      if args.automatic else "experimental extractive cloze, weak labels, controlled candidate pools"),
               "base": BASE, "seed": 42, "epochs": 1, "max_length": 128,
               "split_counts": {k: len(v) for k, v in splits.items()},
               "training_pairs": len(train), "mean_training_loss": loss_sum / len(train),

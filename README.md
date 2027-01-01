@@ -181,3 +181,7 @@ réelle reste nécessaire pour valider l'intégration complète.
 ## Expérimentation V2
 
 Les résultats du pilote, ses limites et les étapes de relecture figurent dans [bilan_v2.md](bilan_v2.md).
+
+## Traitement automatique V2
+
+Le bilan de la génération, du tri et de l’entraînement expérimental figure dans [bilan_v2_auto.md](bilan_v2_auto.md).

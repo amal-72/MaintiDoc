@@ -27,3 +27,20 @@ patch_*.py
 /dataset/v2_test_questions.jsonl
 /dataset/v2_test_reviews.jsonl
 /dataset/v2_test_metrics.json
+
+# Décisions automatiques V2 locales
+/dataset/v2_auto_decisions.jsonl
+/dataset/v2_auto_positifs.jsonl
+/dataset/v2_auto_positifs.jsonl.tmp
+/dataset/v2_auto_candidats.jsonl
+/dataset/v2_auto_candidats_v2.jsonl
+
+/dataset/v2_auto_ranking_decisions.jsonl
+/dataset/v2_auto_ranking_positifs.jsonl
+/dataset/v2_auto_candidats_uniques.jsonl
+/dataset/v2_auto_candidats_varies.jsonl
+/dataset/v2_auto_candidats_final.jsonl
+/models/reranker-v2-auto/
+/dataset/v2_auto_final_decisions.jsonl
+/dataset/v2_auto_final_positifs.jsonl
+/dataset/v2_auto_natural_metrics.json
