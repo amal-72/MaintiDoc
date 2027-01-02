@@ -1,0 +1,32 @@
+services:
+  api:
+    build: .
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      OLLAMA_HOST: http://host.docker.internal:11434
+      HF_HOME: /models
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - model_cache:/models
+      - ./data:/app/data
+      - ./users.json:/app/users.json:ro
+    depends_on:
+      - qdrant
+  streamlit:
+    build: .
+    command: ["streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      OLLAMA_HOST: http://host.docker.internal:11434
+      HF_HOME: /models
+      MAINTIDOC_ROLE: technicien
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - model_cache:/models
+      - ./data:/app/data
+    depends_on:
+      - qdrant
+volumes:
+  model_cache:

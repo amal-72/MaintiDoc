@@ -1,29 +1,16 @@
 import io, re, sys, uuid
-from typing import Literal, Optional
+
 
 import ollama
 from PIL import Image
-from pydantic import BaseModel
+
 
 import config
 from agent.agent import ask, REFUSAL
 from vision.clarification import clarification_si_inconnu
 
 
-class PhotoAnalysis(BaseModel):
-    equipement: Literal["pompe", "moteur", "autre", "incertain"]
-    elements_visibles: list[str]
-    texte_lisible: str
-    anomalies_visibles: list[str]
-
-
-class Reponse(BaseModel):
-    analyse: PhotoAnalysis
-    reponse: Optional[str] = None
-    citations: list[str] = []
-    incertitudes: list[str] = []
-    demande_clarification: Optional[str] = None
-
+from vision.schemas import PhotoAnalysis, Reponse
 
 PROMPT = ("Analyze this photo of industrial equipment. equipement: pompe (pump), "
           "moteur (electric motor), autre, or incertain if unsure. List only what "

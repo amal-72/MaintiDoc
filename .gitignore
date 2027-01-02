@@ -17,3 +17,35 @@ patch_*.py
 tickets.db
 *.bak
 patch_*.py
+
+# Poids et jeux V2 expérimentaux locaux
+/models/reranker-v2-pilote/
+/dataset/v2_pilote_extraction.jsonl
+/dataset/v2_essai_relecture.jsonl
+/dataset/v2_a_relire.jsonl
+/dataset/v2_verifies.jsonl
+/dataset/v2_test_questions.jsonl
+/dataset/v2_test_reviews.jsonl
+/dataset/v2_test_metrics.json
+
+# Décisions automatiques V2 locales
+/dataset/v2_auto_decisions.jsonl
+/dataset/v2_auto_positifs.jsonl
+/dataset/v2_auto_positifs.jsonl.tmp
+/dataset/v2_auto_candidats.jsonl
+/dataset/v2_auto_candidats_v2.jsonl
+
+/dataset/v2_auto_ranking_decisions.jsonl
+/dataset/v2_auto_ranking_positifs.jsonl
+/dataset/v2_auto_candidats_uniques.jsonl
+/dataset/v2_auto_candidats_varies.jsonl
+/dataset/v2_auto_candidats_final.jsonl
+/models/reranker-v2-auto/
+/dataset/v2_auto_final_decisions.jsonl
+/dataset/v2_auto_final_positifs.jsonl
+/dataset/v2_auto_natural_metrics.json
+/dataset/v2_auto_audit.json
+/dataset/v2_auto_dedup_positifs.jsonl
+/dataset/v2_auto_dedup_audit.json
+/models/reranker-v2-final/
+/dataset/v2_final_natural_metrics.json

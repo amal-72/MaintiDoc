@@ -5,6 +5,8 @@ from langchain_core.tools import tool
 from langchain_core.messages import SystemMessage, HumanMessage
 from langchain_ollama import ChatOllama
 from retrieval.search import retrieve, retrieve_dense, search_figures as _search_images
+from rag.citations import cited_passages, context_passages, format_sources, REFERENCE, normalize_inline_references
+from rag.schemas import GeneratedAnswer
 
 MIN_SCORE = 0.50
 REFUSAL = "Cette information ne figure pas dans le document."
@@ -35,10 +37,15 @@ GEN_PROMPT = (
 )
 
 
+GEN_PROMPT += (" Renseigne references avec le nom exact du document et la page des passages "
+               "qui justifient la réponse. Si tu ne disposes pas de preuve, laisse references vide. "
+               "Place le texte de réponse dans answer, sans marqueurs de citation.")
+
+
 @tool
-def search_text(query: str) -> str:
+def search_text(query: str, k: int = 3) -> str:
     """Cherche des passages de texte (explications, formules, resultats) dans le document."""
-    res = retrieve(query, k=3)
+    res = retrieve(query, k=k)
     if not res:
         return "Aucun passage."
     return "\n\n".join(f"[doc:{r['source']}][p.{r['page']}] {r['text']}" for r in res)
@@ -73,20 +80,23 @@ def language_rule(q):
     return "Reponds en francais." if french else "Answer in English only."
 
 
-def ask(question, thread_id="default"):
-    hist = _memory.setdefault((get_role(), thread_id), [])
+def ask_with_citations(question, thread_id="default", k=3):
+    if k < 1:
+        raise ValueError("k must be positive")
+    hist = [] if thread_id is None else _memory.setdefault((get_role(), thread_id), [])
     history = "\n".join(f"Q: {q}\nR: {a[:300]}" for q, a in hist[-2:])
 
     # garde-fou : question trop eloignee du document
     top = retrieve_dense(question, k=1)
     if not top or top[0]["score"] < MIN_SCORE:
         hist.append((question, REFUSAL))
-        return REFUSAL, [], [], []
+        return REFUSAL, [], [], [], []
 
     calls = _choose_tools(question, history)
     if not history:
         calls = list(dict.fromkeys((n, question if n == "search_text" else q) for n, q in calls))
-    results = [TOOLS[name].invoke({"query": q}) for name, q in calls]
+    results = [TOOLS[name].invoke({"query": q, "k": k} if name == "search_text" else {"query": q})
+               for name, q in calls]
     tool_text = "\n\n".join(results)
 
     pages = sorted({int(p) for p in re.findall(r"\[p\.(\d+)\]", tool_text)})
@@ -94,20 +104,44 @@ def ask(question, thread_id="default"):
     refs = ", ".join(f"{d} p.{n}" for d, n in sorted(found, key=lambda x: (x[0], int(x[1]))))
     images = list(dict.fromkeys(re.findall(r"image: (\S+)", tool_text)))
 
+    context = tool_text[:8000]
     prompt = (f"Historique:\n{history}\n\n" if history else "") + \
-             f"Contexte:\n{tool_text[:8000]}\n\nQuestion: {question}\n\n{language_rule(question)}"
-    text = _llm.invoke([SystemMessage(GEN_PROMPT), HumanMessage(prompt)]).content.strip()
+             f"Contexte:\n{context}\n\nQuestion: {question}\n\n{language_rule(question)}"
+    structured = _llm.with_structured_output(GeneratedAnswer, method="json_schema")
+    generated = structured.invoke([SystemMessage(GEN_PROMPT), HumanMessage(prompt)])
+    if generated is None:
+        text = REFUSAL
+    else:
+        text = normalize_inline_references(generated.answer.strip(), generated.references)
+        if not text.startswith(REFUSAL[:25]):
+            markers = " ".join(f"[doc:{r.source}][p.{r.page}]" for r in generated.references)
+            text = f"{text}\n{markers}".strip()
 
     if text.startswith(REFUSAL[:25]) and images:
-        figs = re.findall(r"\[p\.(\d+)\] image: \S+\s+Description: (.+)", tool_text)
+        figures = [(key, value.split("Description:", 1)[-1].strip())
+                   for key, value in context_passages(context).items()
+                   if value.startswith("image:") and "Description:" in value]
         text = "Figures trouvees :\n" + "\n".join(
-            f"- page {pg} : {d.strip()}" for pg, d in figs)
-        text += "\n\nSources : " + refs
+            f"- {source} p.{page} : {description}" for (source, page), description in figures)
+        citations = [{"source": source, "page": page, "passage": description}
+                     for (source, page), description in figures]
     elif text.startswith(REFUSAL[:25]):
+        citations = []
+    else:
+        citations = cited_passages(text, context)
+        requested = {(m.group(1), int(m.group(2))) for m in REFERENCE.finditer(text)}
+        if not citations or len(citations) != len(requested):
+            text, citations = REFUSAL, []
+    if citations:
+        pages = sorted({c["page"] for c in citations})
+        text += "\n\nSources :\n" + format_sources(citations)
+    else:
         pages, images = [], []
-    elif pages:
-        text += "\n\nSources : " + refs
     hist.append((question, text))
-    return text, pages, images, [name for name, _ in calls]
+    return text, pages, images, [name for name, _ in calls], citations
+
+
+def ask(question, thread_id="default", k=3):
+    return ask_with_citations(question, thread_id=thread_id, k=k)[:4]
 
 

@@ -1,3 +1,5 @@
+from llm_config import documentary_llm
+import os
 from llama_index.core import VectorStoreIndex, StorageContext, Settings
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
@@ -5,9 +7,9 @@ import config
 from store import get_store
 from ingestion.extract import extract_pdf
 
-Settings.embed_model = HuggingFaceEmbedding(model_name=config.EMBED_MODEL)
+Settings.embed_model = HuggingFaceEmbedding(model_name=config.EMBED_MODEL, cache_folder=os.getenv("HF_HOME"))
 Settings.node_parser = SentenceSplitter(chunk_size=512, chunk_overlap=64)
-Settings.llm = None
+Settings.llm = documentary_llm()
 
 
 def index_text(pdf_path):
@@ -16,4 +18,3 @@ def index_text(pdf_path):
     VectorStoreIndex.from_documents(texts + tables, storage_context=ctx,
                                     show_progress=True)
     return len(texts), len(tables)
-

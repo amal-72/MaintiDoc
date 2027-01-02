@@ -227,7 +227,8 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-tab_chat, tab_kb, tab_arch, tab_photo = st.tabs(["💬 Assistant", "🗂 Base de connaissances", "🧭 Architecture", "Photo"])
+tab_chat, tab_kb, tab_arch, tab_photo, tab_maintenance = st.tabs(
+    ["💬 Assistant", "🗂 Base de connaissances", "🧭 Architecture", "Photo", "Maintenance"])
 
 # ---------------- Onglet base de connaissances ----------------
 with tab_kb:
@@ -367,3 +368,71 @@ with tab_photo:
                 st.caption(" | ".join(r.citations))
                 for note in r.incertitudes:
                     st.info(note)
+
+
+with tab_maintenance:
+    if "maintenance_result" in st.session_state:
+        st.write(st.session_state.pop("maintenance_result"))
+    st.subheader("Historique et tickets")
+    equipment = st.text_input("Identifiant de l'équipement", value="P-101", key="maintenance_equipment")
+    if st.button("Consulter l'équipement", key="maintenance_consult"):
+        try:
+            from workflow_ticket import call
+            with st.spinner("Consultation MCP..."):
+                history = call("get_equipment_history", equipment_id=equipment)
+                tickets = call("get_open_tickets", equipment_id=equipment)
+            st.write("Historique")
+            st.write(history)
+            st.write("Tickets ouverts")
+            st.write(tickets)
+        except Exception as exc:
+            st.error(f"Consultation indisponible : {exc}")
+
+    st.subheader("Préparer un brouillon")
+    with st.form("maintenance_draft_form"):
+        problem = st.text_area("Description du problème")
+        prepare = st.form_submit_button("Préparer le brouillon")
+    if prepare and equipment.strip() and problem.strip():
+        try:
+            from uuid import uuid4
+            from workflow_ticket import app as workflow
+            cfg = {"configurable": {"thread_id": str(uuid4())}}
+            with st.spinner("Préparation..."):
+                result = workflow.invoke({"user": "tech1", "equipment_id": equipment,
+                                          "probleme": problem}, cfg)
+            st.session_state.maintenance_draft = (cfg, result["__interrupt__"][0].value["brouillon"])
+        except Exception as exc:
+            st.error(f"Préparation indisponible : {exc}")
+    if "maintenance_draft" in st.session_state:
+        cfg, draft = st.session_state.maintenance_draft
+        st.write(draft)
+        left, right = st.columns(2)
+        approved = left.button("Approuver ce brouillon", key="maintenance_approve")
+        cancelled = right.button("Annuler ce brouillon", key="maintenance_cancel")
+        if approved or cancelled:
+            try:
+                from langgraph.types import Command
+                from workflow_ticket import app as workflow
+                result = workflow.invoke(Command(resume="oui" if approved else "non"), cfg)
+            except Exception as exc:
+                st.error(f"Décision indisponible : {exc}")
+            else:
+                st.session_state.maintenance_result = result.get("resultat")
+                del st.session_state.maintenance_draft
+                st.rerun()
+
+
+    st.subheader("Démonstration automatisée")
+    if st.button("Tester le workflow sur une base temporaire", key="maintenance_test"):
+        import subprocess
+        import sys
+        with st.spinner("Test du workflow local..."):
+            result = subprocess.run(
+                [sys.executable, "-B", "-m", "unittest", "test_workflow_integration", "-v"],
+                capture_output=True, text=True, timeout=180)
+        if result.returncode == 0:
+            st.success("Préparation, approbation et annulation vérifiées sur une base temporaire.")
+        else:
+            st.error("Le test du workflow a échoué.")
+        with st.expander("Résultat du test"):
+            st.code((result.stdout + result.stderr)[-4000:])

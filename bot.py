@@ -1,16 +1,14 @@
-﻿import asyncio, os, secrets, tempfile
+import asyncio, os, secrets
 
 os.environ["MAINTIDOC_ROLE"] = "technicien"
 
 from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, ContextTypes, filters
-from langgraph.types import Command
-from agent.agent import ask
-from vision.photo import answer
-from workflow_ticket import app as workflow, call
+from documentary_client import DocumentaryClient
 
 ALLOWED = os.getenv("MAINTIDOC_TG_ID", "")
 PENDING = {}
+backend = DocumentaryClient()
 
 
 async def reply(u, text):
@@ -36,8 +34,8 @@ async def ask_cmd(u, c):
     if not q:
         return await reply(u, "Usage : /ask votre question")
     await reply(u, "Je cherche...")
-    result = await asyncio.to_thread(ask, q, thread_id=str(u.effective_user.id))
-    await reply(u, result[0])
+    result = await backend.ask(q, thread_id=str(u.effective_user.id))
+    await reply(u, result["answer"])
 
 
 async def photo(u, c):
@@ -46,11 +44,9 @@ async def photo(u, c):
     q = (u.message.caption or "").removeprefix("/analyze").strip()
     await reply(u, "J'analyse la photo...")
     f = await u.message.photo[-1].get_file()
-    with tempfile.TemporaryDirectory() as d:
-        path = os.path.join(d, "photo.jpg")
-        await f.download_to_drive(path)
-        r = await asyncio.to_thread(answer, path, q)
-    await reply(u, r.reponse or r.demande_clarification)
+    image = await f.download_as_bytearray()
+    result = await backend.analyze(bytes(image), q)
+    await reply(u, result.get("reponse") or result.get("demande_clarification") or "Analyse indisponible.")
 
 
 async def consult(u, c, tool):
@@ -58,7 +54,8 @@ async def consult(u, c, tool):
         return
     if len(c.args) != 1:
         return await reply(u, "Indiquez l'equipement, par exemple P-101")
-    await reply(u, await asyncio.to_thread(call, tool, equipment_id=c.args[0]))
+    resource = "history" if tool == "get_equipment_history" else "tickets"
+    await reply(u, await backend.equipment(c.args[0], resource))
 
 
 async def history(u, c):
@@ -74,12 +71,10 @@ async def create(u, c):
         return
     if len(c.args) < 2:
         return await reply(u, "Usage : /create_ticket P-101 description")
-    cfg = {"configurable": {"thread_id": secrets.token_hex(8)}}
-    data = {"user": "tech1", "equipment_id": c.args[0], "probleme": " ".join(c.args[1:])}
-    out = await asyncio.to_thread(workflow.invoke, data, cfg)
+    out = await backend.prepare_ticket(c.args[0], " ".join(c.args[1:]))
     code = secrets.token_hex(3)
-    PENDING[u.effective_user.id] = (code, cfg)
-    b = out["__interrupt__"][0].value["brouillon"]
+    PENDING[u.effective_user.id] = (code, out["draft_id"])
+    b = out["brouillon"]
     await reply(u, f"{b['equipment_id']}\n{b['title']}\n{b['description']}\n\n/approve {code}  ou  /cancel")
 
 
@@ -89,8 +84,8 @@ async def decide(u, c, decision):
     pending = PENDING.get(u.effective_user.id)
     if not pending or (decision == "oui" and c.args != [pending[0]]):
         return await reply(u, "Aucun brouillon correspondant")
+    out = await backend.decide_ticket(pending[1], decision)
     del PENDING[u.effective_user.id]
-    out = await asyncio.to_thread(workflow.invoke, Command(resume=decision), pending[1])
     await reply(u, out["resultat"])
 
 

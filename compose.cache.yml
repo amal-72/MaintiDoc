@@ -1,0 +1,25 @@
+# Optional local Hugging Face cache. Set MAINTIDOC_HF_CACHE to the cache root
+# containing the hub directory before using this override.
+services:
+  api:
+    environment:
+      HF_HOME: /models/hub
+      HF_HUB_CACHE: /models/hub
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      - type: bind
+        source: ${MAINTIDOC_HF_CACHE:?Set MAINTIDOC_HF_CACHE to the Hugging Face cache root}
+        target: /models
+        read_only: true
+  streamlit:
+    environment:
+      HF_HOME: /models/hub
+      HF_HUB_CACHE: /models/hub
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      - type: bind
+        source: ${MAINTIDOC_HF_CACHE:?Set MAINTIDOC_HF_CACHE to the Hugging Face cache root}
+        target: /models
+        read_only: true
