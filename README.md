@@ -17,6 +17,8 @@ docker compose up -d
 Les PDF ne sont pas dans Git : les placer dans `data/corpus/pompes` et `data/corpus/moteurs`,
 sous les noms listés dans `catalogue.json`. Puis : `python index_corpus.py`.
 
+Le corpus PDF et users.json ne sont pas inclus et doivent etre ajoutes localement.
+
 ## Exécution
 - Interface : `streamlit run app.py` (rôle fixé par `MAINTIDOC_ROLE`, `technicien` par défaut).
 - API : `python -m uvicorn api:app --port 8000`, avec l'en-tête `x-api-key`.
