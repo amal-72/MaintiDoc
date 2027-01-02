@@ -193,3 +193,7 @@ Les résultats corrigés et les limites de la validation automatique figurent da
 ## Bilan V3
 
 Les essais métier et leurs limites figurent dans [bilan_v3.md](bilan_v3.md).
+
+## Validation Docker et Maintenance
+
+Les résultats observés et les limites restantes figurent dans [bilan_v3.md](bilan_v3.md) et [bilan_v4.md](bilan_v4.md).

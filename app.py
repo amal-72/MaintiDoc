@@ -371,6 +371,8 @@ with tab_photo:
 
 
 with tab_maintenance:
+    if "maintenance_result" in st.session_state:
+        st.write(st.session_state.pop("maintenance_result"))
     st.subheader("Historique et tickets")
     equipment = st.text_input("Identifiant de l'équipement", value="P-101", key="maintenance_equipment")
     if st.button("Consulter l'équipement", key="maintenance_consult"):
@@ -412,10 +414,12 @@ with tab_maintenance:
                 from langgraph.types import Command
                 from workflow_ticket import app as workflow
                 result = workflow.invoke(Command(resume="oui" if approved else "non"), cfg)
-                st.write(result.get("resultat"))
-                del st.session_state.maintenance_draft
             except Exception as exc:
                 st.error(f"Décision indisponible : {exc}")
+            else:
+                st.session_state.maintenance_result = result.get("resultat")
+                del st.session_state.maintenance_draft
+                st.rerun()
 
 
     st.subheader("Démonstration automatisée")
